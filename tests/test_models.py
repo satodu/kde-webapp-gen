@@ -156,6 +156,13 @@ class TestWebappModels(unittest.TestCase):
         self.assertNotIn("--ozone-platform", webapp.exec_line)
         self.assertEqual(webapp.get_real_wm_class(), "chrome-github.com__-Default")
 
+    def test_vivaldi_flatpak_kwin_matches_instance_and_class(self):
+        webapp = Webapp(name="Docker", url="http://localhost:3000", browser="flatpak run com.vivaldi.Vivaldi")
+        self.assertEqual(webapp.get_kwin_match(), ("localhost Vivaldi-flatpak", True))
+
+        chrome = Webapp(name="Docker", url="http://localhost:3000", browser="flatpak run com.google.Chrome")
+        self.assertEqual(chrome.get_kwin_match(), ("webapp-com-google-chrome-docker", False))
+
     def test_native_browser_keeps_wayland(self):
         webapp = Webapp(name="GitHub", url="https://github.com", browser="brave-browser")
 
