@@ -39,7 +39,7 @@ class KWinRuleManager:
         if not rule_uuid:
             rule_uuid = str(uuid.uuid4())
             
-        wmclass = webapp.get_real_wm_class()
+        wmclass, match_complete = webapp.get_kwin_match()
         
         rule_data = {
             'Description': f'Window settings for {webapp.name} webapp',
@@ -47,7 +47,7 @@ class KWinRuleManager:
             'desktopfilerule': '2', # 2 means "Force" (Forçar)
             'types': '1', # 1 means "Normal Window"
             'wmclass': wmclass,
-            'wmclasscomplete': 'false',
+            'wmclasscomplete': 'true' if match_complete else 'false',
             'wmclassmatch': '1' # 1 means "Exact match"
         }
         

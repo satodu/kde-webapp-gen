@@ -12,8 +12,8 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QIcon, QPixmap
 from webapp_manager.i18n import tr
-from webapp_manager.constants import ICONS_DIR, DEFAULT_USER_DATA_BASE
-from webapp_manager.utils import get_rounded_pixmap, migrate_profile_if_needed
+from webapp_manager.constants import ICONS_DIR, DEFAULT_USER_DATA_BASE, NO_ICON
+from webapp_manager.utils import get_icon_pixmap, get_rounded_pixmap, migrate_profile_if_needed
 from webapp_manager.desktop_manager import DesktopManager
 from webapp_manager.kwin_manager import KWinRuleManager
 from webapp_manager.browser_detector import BrowserDetector
@@ -214,6 +214,11 @@ class EditorPanel(QWidget):
         self.btn_icon_preview.clicked.connect(self.select_custom_icon)
         icon_field_layout.addWidget(self.btn_icon_preview)
         
+        self.btn_icon_remove = QPushButton(tr("editor.icon_remove"))
+        self.btn_icon_remove.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_icon_remove.clicked.connect(self.remove_icon)
+        icon_field_layout.addWidget(self.btn_icon_remove)
+        
         form2.addRow(create_field_label("APP.ICON:"), icon_field_layout)
         
         card2_layout.addLayout(form2)
@@ -355,7 +360,7 @@ class EditorPanel(QWidget):
             
         self.spin_width.setValue(webapp.width)
         self.spin_height.setValue(webapp.height)
-        self.input_icon.setText(webapp.icon)
+        self.input_icon.setText("" if webapp.icon == NO_ICON else webapp.icon)
         self.chk_isolated.setChecked(webapp.isolated_profile)
         self.chk_video_fix.setChecked(webapp.video_fix)
         self.input_userdata.setEnabled(webapp.isolated_profile)
@@ -465,9 +470,6 @@ class EditorPanel(QWidget):
             self.input_class.setText(slug)
             self.input_class.blockSignals(False)
             
-        if self.input_icon.text() in ["applications-internet", ""] and slug:
-            self.input_icon.setText(slug)
-            
         self.update_command_preview()
 
     def on_browser_changed(self) -> None:
@@ -516,19 +518,13 @@ class EditorPanel(QWidget):
             self.input_icon.setText(file_path)
             self.update_icon_preview(file_path)
 
+    def remove_icon(self) -> None:
+        """Clears the chosen icon, so the webapp falls back to the app logo."""
+        self.custom_icon_path = None
+        self.input_icon.setText("")
+
     def update_icon_preview(self, icon_path_or_name: str) -> None:
-        pixmap = QPixmap()
-        if icon_path_or_name and os.path.exists(icon_path_or_name):
-            pixmap.load(icon_path_or_name)
-        elif icon_path_or_name:
-            icon = QIcon.fromTheme(icon_path_or_name)
-            if not icon.isNull():
-                pixmap = icon.pixmap(48, 48)
-                
-        if pixmap.isNull():
-            icon = QIcon.fromTheme("applications-internet")
-            if not icon.isNull():
-                pixmap = icon.pixmap(48, 48)
+        pixmap = get_icon_pixmap(icon_path_or_name, 48)
                 
         rounded = get_rounded_pixmap(pixmap, radius=6)
         self.btn_icon_preview.setIcon(QIcon(rounded))
@@ -581,7 +577,7 @@ class EditorPanel(QWidget):
         self.current_webapp.height = self.spin_height.value()
         self.current_webapp.user_data_dir = self.input_userdata.text().strip()
         self.current_webapp.wm_class = self.input_class.text().strip()
-        self.current_webapp.icon = self.input_icon.text().strip()
+        self.current_webapp.icon = self.input_icon.text().strip() or NO_ICON
         self.current_webapp.isolated_profile = self.chk_isolated.isChecked()
         self.current_webapp.video_fix = self.chk_video_fix.isChecked()
         
@@ -662,7 +658,7 @@ class EditorPanel(QWidget):
             migrate_profile_if_needed(user_data)
 
         final_icon_value = icon_input
-        if self.custom_icon_path and os.path.exists(self.custom_icon_path):
+        if self.custom_icon_path == icon_input and os.path.exists(icon_input):
             app_slug = re.sub(r'[^a-zA-Z0-9]', '_', name.lower())
             ext = os.path.splitext(self.custom_icon_path)[1] or ".png"
             dest_name = f"webapp_{app_slug}{ext}"
@@ -707,7 +703,7 @@ class EditorPanel(QWidget):
         else:
             self.current_webapp.filepath = self.current_filepath
 
-        self.current_webapp.icon = final_icon_value
+        self.current_webapp.icon = final_icon_value or NO_ICON
 
         try:
             DesktopManager().create_entry(self.current_webapp)

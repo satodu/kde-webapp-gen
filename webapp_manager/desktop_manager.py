@@ -1,10 +1,12 @@
 import os
 import glob
 import re
+import shutil
 import subprocess
 import configparser
 from typing import List, Dict, Tuple, Any
-from webapp_manager.constants import APPLICATIONS_DIR, VIDEO_FIX_FLAG
+from webapp_manager import constants
+from webapp_manager.constants import APPLICATIONS_DIR, NO_ICON, VIDEO_FIX_FLAG
 from webapp_manager.models import Webapp
 from webapp_manager.browser_detector import BrowserDetector
 
@@ -44,6 +46,19 @@ class DesktopManager:
             return preferred
         return os.path.join(APPLICATIONS_DIR, f"webapp_{webapp.get_slug()}.desktop")
 
+    @staticmethod
+    def resolve_launcher_icon(icon: str) -> str:
+        """Icon value for the .desktop file: the app logo when no icon was chosen."""
+        if icon and icon != NO_ICON:
+            return icon
+        try:
+            os.makedirs(os.path.dirname(constants.DEFAULT_ICON_PATH), exist_ok=True)
+            shutil.copyfile(constants.DEFAULT_ICON_SOURCE, constants.DEFAULT_ICON_PATH)
+        except OSError as e:
+            print(f"Error copying default icon: {e}")
+            return NO_ICON
+        return constants.DEFAULT_ICON_PATH
+
     def create_entry(self, webapp: Webapp) -> None:
         """Writes the .desktop file with all necessary KDE webapp keys from a Webapp instance."""
         self.pin_shared_profile(webapp)
@@ -55,7 +70,7 @@ class DesktopManager:
             'Name': webapp.name,
             'Comment': f'Webapp for {webapp.name}',
             'Exec': webapp.exec_line,
-            'Icon': webapp.icon,
+            'Icon': self.resolve_launcher_icon(webapp.icon),
             'Terminal': 'false',
             'StartupWMClass': webapp.get_real_wm_class(),
             'X-KDE-Webapp': 'true',
@@ -172,6 +187,9 @@ class DesktopManager:
                                     browser_cmd = os.path.basename(tokens[0].replace('"', '').replace("'", ""))
 
                     if is_webapp:
+                        icon = entry.get('Icon', '')
+                        if icon == constants.DEFAULT_ICON_PATH:
+                            icon = NO_ICON
                         app = Webapp(
                             name=entry.get('Name', 'Untitled'),
                             url=url,
@@ -180,7 +198,7 @@ class DesktopManager:
                             height=height,
                             user_data_dir=user_data_dir,
                             wm_class=wm_class,
-                            icon=entry.get('Icon', ''),
+                            icon=icon,
                             filepath=filepath,
                             isolated_profile=isolated_profile,
                             profile_directory=profile_directory,

@@ -3,7 +3,7 @@ import shutil
 from typing import Optional
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon, QPixmap, QPainter, QPainterPath
-from webapp_manager.constants import ICONS_DIR
+from webapp_manager.constants import ICONS_DIR, NO_ICON, DEFAULT_ICON_SOURCE
 
 def get_rounded_pixmap(pixmap: QPixmap, radius: int = 8) -> QPixmap:
     """Crops a QPixmap to have rounded corners for a premium appearance."""
@@ -34,6 +34,20 @@ def get_rounded_pixmap(pixmap: QPixmap, radius: int = 8) -> QPixmap:
     painter.drawPixmap(x, y, scaled)
     painter.end()
     return target
+
+def get_icon_pixmap(icon_path_or_name: str, size: int) -> QPixmap:
+    """Loads a webapp icon from a file or the theme, falling back to the app logo."""
+    pixmap = QPixmap()
+    if icon_path_or_name and icon_path_or_name != NO_ICON:
+        if os.path.exists(icon_path_or_name):
+            pixmap.load(icon_path_or_name)
+        else:
+            icon = QIcon.fromTheme(icon_path_or_name)
+            if not icon.isNull():
+                pixmap = icon.pixmap(size, size)
+    if pixmap.isNull():
+        pixmap.load(DEFAULT_ICON_SOURCE)
+    return pixmap
 
 def get_app_logo_pixmap(size: Optional[int] = None) -> QPixmap:
     """Loads the app logo, checking installed paths, dev paths, and system icon theme fallback."""
