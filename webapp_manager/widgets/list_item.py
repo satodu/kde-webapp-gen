@@ -2,7 +2,7 @@ import os
 from typing import Optional
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 from PyQt6.QtGui import QIcon, QPixmap
-from webapp_manager.utils import get_rounded_pixmap
+from webapp_manager.utils import get_icon_pixmap, get_rounded_pixmap
 
 class WebappListItemWidget(QWidget):
     """Custom widget for webapp items in the sidebar list with oriental brutalist styling."""
@@ -48,18 +48,7 @@ class WebappListItemWidget(QWidget):
         self.update_icon(icon_path_or_name)
 
     def update_icon(self, icon_path_or_name: str) -> None:
-        pixmap = QPixmap()
-        if icon_path_or_name and os.path.exists(icon_path_or_name):
-            pixmap.load(icon_path_or_name)
-        elif icon_path_or_name:
-            icon = QIcon.fromTheme(icon_path_or_name)
-            if not icon.isNull():
-                pixmap = icon.pixmap(64, 64)
-        
-        if pixmap.isNull():
-            icon = QIcon.fromTheme("applications-internet")
-            if not icon.isNull():
-                pixmap = icon.pixmap(64, 64)
+        pixmap = get_icon_pixmap(icon_path_or_name, 64)
         
         rounded = get_rounded_pixmap(pixmap, radius=8)
         self.icon_label.setPixmap(rounded)

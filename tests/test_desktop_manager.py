@@ -54,6 +54,23 @@ class TestDesktopManager(unittest.TestCase):
             loaded_list_after_delete = dm.load_all_entries(browsers=[("Chromium", "chromium")])
             self.assertEqual(len(loaded_list_after_delete), 0)
 
+    def test_launcher_without_icon_gets_app_logo(self):
+        icon_path = os.path.join(self.test_dir, "icons", "default.png")
+        with patch("webapp_manager.desktop_manager.APPLICATIONS_DIR", self.test_dir), \
+             patch("webapp_manager.constants.DEFAULT_ICON_PATH", icon_path):
+            webapp = Webapp(name="No Icon", url="https://example.com", browser="chromium",
+                            filepath=os.path.join(self.test_dir, "webapp_no_icon.desktop"))
+            dm = DesktopManager()
+            dm.create_entry(webapp)
+
+            with open(webapp.filepath) as f:
+                self.assertIn(f"Icon={icon_path}\n", f.read())
+            self.assertTrue(os.path.isfile(icon_path))
+
+            loaded = dm.load_all_entries(browsers=[("Chromium", "chromium")])[0]
+            self.assertEqual(loaded.icon, "applications-internet")
+            self.assertFalse(loaded.is_dirty)
+
     def test_shared_profile_is_pinned_and_reloaded(self):
         with patch("webapp_manager.desktop_manager.APPLICATIONS_DIR", self.test_dir), \
              patch("webapp_manager.desktop_manager.BrowserDetector.detect_last_used_profile", return_value="Profile 2"):

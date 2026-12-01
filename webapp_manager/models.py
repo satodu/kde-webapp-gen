@@ -1,7 +1,7 @@
 import os
 import re
 from typing import Tuple, Optional
-from webapp_manager.constants import APPLICATIONS_DIR, DEFAULT_USER_DATA_BASE, VIDEO_FIX_FLAG
+from webapp_manager.constants import APPLICATIONS_DIR, DEFAULT_USER_DATA_BASE, NO_ICON, VIDEO_FIX_FLAG
 
 class WebappMemento:
     def __init__(
@@ -61,7 +61,7 @@ class Webapp:
         self.user_data_dir = user_data_dir.strip() if user_data_dir else self.generate_default_user_data_dir()
         self.wm_class = wm_class.strip() if wm_class else self.get_slug()
         self.filepath = filepath.strip() if filepath else self.generate_default_filepath()
-        self.icon = icon.strip() if icon else "applications-internet"
+        self.icon = icon.strip() if icon else NO_ICON
         
         # Baseline memento to track unsaved edits/drafts
         self._saved_memento: Optional[WebappMemento] = None
