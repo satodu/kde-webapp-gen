@@ -140,6 +140,28 @@ class TestWebappModels(unittest.TestCase):
         )
         self.assertEqual(webapp_chromium.get_real_wm_class(), "chrome-www.youtube.com__-Default")
 
+    def test_flatpak_isolated_runs_on_xwayland_with_unique_class(self):
+        chrome = Webapp(name="GitHub", url="https://github.com", browser="flatpak run com.google.Chrome")
+        chromium = Webapp(name="GitHub", url="https://github.com", browser="flatpak run org.chromium.Chromium")
+
+        self.assertEqual(chrome.get_real_wm_class(), "webapp-com-google-chrome-github")
+        self.assertEqual(chromium.get_real_wm_class(), "webapp-org-chromium-chromium-github")
+        self.assertIn("--ozone-platform=x11 --class=webapp-com-google-chrome-github ", chrome.exec_line)
+        self.assertEqual(chrome.exec_line.count("--class="), 1)
+
+    def test_flatpak_shared_profile_keeps_wayland(self):
+        webapp = Webapp(name="GitHub", url="https://github.com",
+                        browser="flatpak run com.google.Chrome", isolated_profile=False)
+
+        self.assertNotIn("--ozone-platform", webapp.exec_line)
+        self.assertEqual(webapp.get_real_wm_class(), "chrome-github.com__-Default")
+
+    def test_native_browser_keeps_wayland(self):
+        webapp = Webapp(name="GitHub", url="https://github.com", browser="brave-browser")
+
+        self.assertNotIn("--ozone-platform", webapp.exec_line)
+        self.assertEqual(webapp.get_real_wm_class(), "brave-github.com__-Default")
+
     def test_shared_profile_pins_profile_directory(self):
         webapp = Webapp(
             name="YouTube",
