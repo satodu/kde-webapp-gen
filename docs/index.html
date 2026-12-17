@@ -62,7 +62,10 @@ nav a {
 }
 nav a:hover { color: var(--text); }
 nav a i { font: 400 11px var(--mono); font-style: normal; color: var(--primary-text); }
-.crosses { margin-top: auto; font: 400 12px var(--mono); color: var(--hairline-strong); letter-spacing: .4em; }
+#side-cta { margin-top: auto; }
+#side-cta .cta { flex-direction: column; gap: 8px; margin-top: 0; }
+#side-cta .btn { justify-content: center; padding: 0 12px; font-size: 15px; }
+.crosses { font: 400 12px var(--mono); color: var(--hairline-strong); letter-spacing: .4em; }
 
 main { padding: 72px 56px 96px; max-width: 1120px; position: relative; }
 .ruler {
@@ -156,6 +159,7 @@ footer { margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--hairli
       <button type="button" data-set="es">ES</button>
     </div>
     <nav id="nav"></nav>
+    <div id="side-cta"></div>
     <div class="crosses" aria-hidden="true">+ + + +</div>
   </aside>
   <main>
@@ -331,6 +335,7 @@ function render(lang) {
      ${t.faq.map(([q, a]) => `<details><summary>${q}</summary><div>${a}</div></details>`).join("")}</section>
      <div class="support"><h2>${t.supportTitle}<span class="dot">?</span></h2><p>${t.supportText}</p>${cta(t, true)}</div>
      <footer><span>${t.foot}</span><a href="${REPO}">GitHub</a></footer>`;
+  document.getElementById("side-cta").innerHTML = cta(t, true);
   document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === lang));
 }
 
