@@ -2,6 +2,7 @@ import os
 import json
 import shutil
 from typing import List, Tuple
+from webapp_manager.floorp import is_floorp
 
 DEFAULT_PROFILE = "Default"
 
@@ -38,7 +39,7 @@ class BrowserDetector:
 
     @staticmethod
     def detect_browsers() -> List[Tuple[str, str]]:
-        """Detects installed Chromium-based browsers that support the --app flag."""
+        """Detects installed Chromium-based browsers that support the --app flag, plus Floorp."""
         candidates: List[Tuple[str, str]] = [
             ("Google Chrome", "google-chrome-stable"),
             ("Google Chrome", "google-chrome"),
@@ -50,6 +51,7 @@ class BrowserDetector:
             ("Microsoft Edge", "microsoft-edge"),
             ("Vivaldi", "vivaldi-stable"),
             ("Vivaldi", "vivaldi"),
+            ("Floorp", "floorp"),
         ]
         browsers: List[Tuple[str, str]] = []
         seen = set()
@@ -69,6 +71,7 @@ class BrowserDetector:
                 ("Chromium (Flatpak)", "org.chromium.Chromium"),
                 ("Microsoft Edge (Flatpak)", "com.microsoft.Edge"),
                 ("Vivaldi (Flatpak)", "com.vivaldi.Vivaldi"),
+                ("Floorp (Flatpak)", "one.ablaze.floorp"),
             ]
             for name, app_id in flatpaks:
                 system_path = f"/var/lib/flatpak/app/{app_id}"
@@ -80,4 +83,6 @@ class BrowserDetector:
                         seen.add(cmd)
                         browsers.append((name, cmd))
                         
+        # Floorp last: it only opens webapps installed in it, so it is a bad default.
+        browsers.sort(key=lambda browser: is_floorp(browser[1]))
         return browsers

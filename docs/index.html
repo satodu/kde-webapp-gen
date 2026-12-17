@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDE Webapp Manager. Documentation</title>
+<link rel="icon" href="assets/kde-webapp-gen-icon-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@300;500&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-text: #60a5fa;
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --canvas: #090a0f;
+  --surface1: #14171f;
+  --surface2: #1c242c;
+  --text: #dedfd7;
+  --muted: #7e8790;
+  --hairline: rgba(222, 223, 215, .08);
+  --hairline-strong: rgba(222, 223, 215, .20);
+  --display: "Archivo Black", sans-serif;
+  --body: "Space Grotesk", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+  --jp: "Noto Sans JP", sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; color-scheme: dark; }
+body {
+  background: var(--canvas) radial-gradient(rgba(222,223,215,.035) 1px, transparent 1px) 0 0 / 18px 18px;
+  color: var(--text); font: 400 17px/1.6 var(--body);
+}
+a { color: var(--primary-text); text-underline-offset: 3px; }
+:focus-visible { outline: 1px solid var(--primary-text); outline-offset: 3px; }
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+
+aside {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--hairline); background: #0d1217;
+  padding: 28px 22px; display: flex; flex-direction: column; gap: 28px;
+}
+.brand { display: flex; align-items: center; gap: 12px; font: 400 17px/1.1 var(--display); text-transform: uppercase; }
+.brand img { width: 40px; height: 40px; }
+.dot { color: var(--primary); }
+.tag { font: 400 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.langs { display: flex; gap: 6px; }
+.langs button {
+  flex: 1; height: 44px; background: transparent; color: var(--muted);
+  border: 1px solid var(--hairline); border-radius: 4px; cursor: pointer;
+  font: 600 12px var(--mono); letter-spacing: .1em;
+  transition: border-color 120ms var(--ease);
+}
+.langs button:hover { border-color: var(--hairline-strong); }
+.langs button[aria-pressed="true"] { color: var(--text); background: var(--primary-soft); border-color: var(--primary); }
+nav { display: flex; flex-direction: column; }
+nav a {
+  display: flex; gap: 12px; align-items: baseline; padding: 11px 0; min-height: 44px;
+  border-bottom: 1px solid var(--hairline); text-decoration: none;
+  color: var(--muted); font-size: 15px;
+}
+nav a:hover { color: var(--text); }
+nav a i { font: 400 11px var(--mono); font-style: normal; color: var(--primary-text); }
+.crosses { margin-top: auto; font: 400 12px var(--mono); color: var(--hairline-strong); letter-spacing: .4em; }
+
+main { padding: 72px 56px 96px; max-width: 1120px; position: relative; }
+.ruler {
+  position: absolute; top: 80px; right: 16px; writing-mode: vertical-rl;
+  font: 300 13px var(--jp); letter-spacing: .6em; color: var(--hairline-strong);
+}
+h1 { font: 400 clamp(32px, 5.6vw, 76px)/1 var(--display); text-transform: uppercase; letter-spacing: -.02em; margin: 18px 0 24px; overflow-wrap: anywhere; }
+.lead { max-width: 62ch; font-size: 19px; color: var(--muted); }
+section { margin-top: 88px; scroll-margin-top: 24px; }
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.hanko {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: none;
+  border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-text);
+  font: 500 18px var(--jp); transform: rotate(-3deg);
+}
+h2 { font: 400 clamp(22px, 3vw, 34px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -.02em; min-width: 0; }
+.intro { max-width: 66ch; color: var(--muted); margin-bottom: 24px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card {
+  background: var(--surface1); border: 1px solid var(--hairline); border-radius: 4px;
+  padding: 28px; min-width: 0;
+  transition: transform 240ms var(--ease), border-color 240ms var(--ease);
+}
+.card:hover { transform: translateY(-2px); border-color: var(--hairline-strong); }
+.card.wide { grid-column: 1 / -1; }
+.label {
+  display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px;
+  font: 600 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--primary-text);
+}
+.label b { font-weight: 400; color: var(--muted); }
+.card p + p, .card p + pre, .card pre + p { margin-top: 14px; }
+.card ol, .card ul { padding-left: 22px; display: grid; gap: 10px; }
+.card li::marker { color: var(--primary-text); font-family: var(--mono); }
+code, pre { font-variant-ligatures: none; }
+code { font: 400 .88em var(--mono); background: var(--surface2); border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; }
+pre {
+  background: var(--canvas); border: 1px solid var(--hairline); border-radius: 4px;
+  padding: 16px; overflow-x: auto; font: 400 13px/1.7 var(--mono); color: var(--primary-text);
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+figure { margin: 24px 0 0; border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; background: var(--surface1); }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { padding: 10px 16px; border-top: 1px solid var(--hairline); font: 400 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.note { margin-top: 16px; border: 1px solid var(--hairline); border-left: 3px solid var(--primary); border-radius: 4px; background: var(--surface1); padding: 16px 20px; }
+.note b { display: block; font: 600 11px var(--mono); letter-spacing: .1em; color: var(--primary-text); margin-bottom: 6px; }
+details { border-bottom: 1px solid var(--hairline); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; cursor: pointer; list-style: none; font-weight: 500; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 20px var(--mono); color: var(--primary-text); }
+details[open] summary::after { content: "−"; }
+details > div { padding: 0 0 22px; color: var(--muted); }
+details pre { margin-top: 12px; }
+footer { margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 12px var(--mono); letter-spacing: .1em; color: var(--muted); }
+
+@media (max-width: 1024px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--hairline); }
+  .crosses { display: none; }
+  main { padding: 48px 24px 72px; }
+  .ruler { display: none; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <img src="assets/kde-webapp-gen-icon-logo.png" alt="">
+      <span>Webapp Manager<span class="dot">.</span></span>
+    </div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-set="en">EN</button>
+      <button type="button" data-set="pt">PT</button>
+      <button type="button" data-set="es">ES</button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="crosses" aria-hidden="true">+ + + +</div>
+  </aside>
+  <main>
+    <div class="ruler" lang="ja" aria-hidden="true">間・禅・道・簡素</div>
+    <div id="content">
+      <noscript>This documentation needs JavaScript. The short version is in the
+        <a href="https://github.com/satodu/kde-webapp-gen#readme">README</a>.</noscript>
+    </div>
+  </main>
+</div>
+
+<script>
+const REPO = "https://github.com/satodu/kde-webapp-gen";
+const pre = s => `<pre><code>${s}</code></pre>`;
+const card = (label, n, body, wide) =>
+  `<div class="card${wide ? " wide" : ""}"><div class="label"><span>${label}</span><b>${n}</b></div>${body}</div>`;
+const list = (tag, items) => `<${tag}>${items.map(i => `<li>${i}</li>`).join("")}</${tag}>`;
+const fig = (src, alt) => `<figure><img src="assets/${src}" alt="${alt}"><figcaption>${alt}</figcaption></figure>`;
+
+const AUR = pre("yay -S kde-webapp-manager-git\n# or\nparu -S kde-webapp-manager-git");
+const APPIMAGE = pre("chmod +x kde-webapp-manager-*-x86_64.AppImage\n./kde-webapp-manager-*-x86_64.AppImage");
+const SOURCE = pre(`git clone ${REPO}.git\ncd kde-webapp-gen\n./install.sh`);
+const DEFAULT_BROWSER = pre("xdg-settings get default-web-browser\nxdg-settings set default-web-browser &lt;browser&gt;.desktop");
+
+const T = {
+en: {
+  html: "en", kicker: "[ SYSTEM.DOC ] // KDE WEBAPP MANAGER", title: "Documentation",
+  lead: "Turn any site into a desktop app, with its own window, icon and entry in the application menu. Works with Chromium-based browsers and with Floorp, native or Flatpak.",
+  shot: "Main window",
+  s: [
+    ["install", "入", "Install", "Pick one.", [
+      ["Arch Linux (AUR)", AUR],
+      ["AppImage", `<p>Download it from the <a href="${REPO}/releases/latest">latest release</a>.</p>${APPIMAGE}`],
+      ["From source", `<p>Needs Python 3 and PyQt6 (<code>python3-pyqt6</code> on Debian, Ubuntu and Fedora).</p>${SOURCE}`, true]]],
+    ["first", "始", "First webapp", "Chrome, Chromium, Brave, Edge or Vivaldi.", [
+      ["Steps", list("ol", ["Open <b>Webapp Manager</b> from the application menu.", "Click <b>New webapp</b>.", "Type the name and the URL.", "Choose the browser. Only the installed ones are listed.", "Pick an icon, or leave it empty to use the default one.", "Click <b>Save webapp</b>. It appears in your application menu."]), true]]],
+    ["floorp", "浮", "Floorp", "Floorp is different. It has no <code>--app=URL</code> flag, so the webapp has to be installed inside Floorp first. This app then creates and manages the launcher for it.", [
+      ["In Floorp", list("ol", ["Open the <b>Floorp Hub</b> and enable <b>Web Apps</b>.", "Open the site you want.", "Install it as a webapp."])],
+      ["In Webapp Manager", list("ol", ["Click <b>New webapp</b>.", "In <code>BROWSER</code>, choose <code>Floorp</code> or <code>Floorp (Flatpak)</code>.", "In <code>FLOORP.APP</code>, pick the webapp. Name and URL are filled in.", "Choose an icon and save."])],
+      ["What runs", `${pre("floorp --name floorp-&lt;uuid&gt; --class floorp-&lt;uuid&gt; \\\n  --profile &lt;profile&gt; --start-ssb {&lt;uuid&gt;}")}<p>The list is read from <code>&lt;profile&gt;/ssb/ssb.json</code>. Webapp Manager never writes to your Floorp profile. The Flatpak launcher runs on XWayland so KWin can tell the webapp apart from the browser.</p>`, true]],
+      fig("floorp.png", "A Floorp webapp in the editor") + `<div class="note"><b>NOTE.</b>Plain Firefox is not supported: it has no app mode.</div>`],
+    ["options", "設", "Options", "Every field in the editor.", [
+      ["Window size", "<p>Initial width and height, also written to the KWin rule.</p>"],
+      ["Icon", "<p>An image file (PNG, SVG, JPG, ICO) or a theme icon name. Empty uses the app logo.</p>"],
+      ["Isolated profile", "<p>On: the webapp has its own cookies, logins and cache. Off: it shares the browser's profile, and the taskbar icon may be wrong. Chromium-based browsers only.</p>"],
+      ["Black video fix", "<p>Turn on if Netflix or another DRM player has sound but a black picture. Adds <code>--disable-gpu-compositing</code>. Chromium-based browsers only.</p>"],
+      ["Profile path", "<p>Where the isolated profile is stored. Calculated automatically; change it only if you need to.</p>"],
+      ["WM_CLASS", "<p>Window identifier. Calculated automatically.</p>"]]],
+    ["backup", "移", "Import and export", "Move your webapps to another machine.", [
+      ["Export", "<p><code>File → Export</code> (<code>Ctrl+E</code>). Choose the webapps and save a <code>.json</code> file. Custom icons are embedded.</p>"],
+      ["Import", "<p><code>File → Import</code> (<code>Ctrl+I</code>). On a name conflict you can rename, overwrite or skip. Sessions and logins are not included.</p><p>A Floorp webapp is imported only if the same webapp exists in Floorp on that machine; otherwise it is skipped.</p>"]]],
+    ["how", "構", "How it works", "Plain files, nothing hidden.", [
+      ["Files", list("ul", ["Launchers: <code>~/.local/share/applications/*.desktop</code>, marked with <code>X-KDE-Webapp=true</code>.", "Icons: <code>~/.local/share/icons/webapp_*</code>.", "Window rules: <code>~/.config/kwinrulesrc</code>."])],
+      ["Window matching", "<p>On save, the app writes a KWin rule that ties the window's app_id or WM_CLASS to the launcher. That is what gives the webapp its own icon and its own group in the taskbar.</p>"],
+      ["Existing shortcuts", "<p>Launchers you made by hand with <code>--app=</code> (for example in <code>kmenuedit</code>) are detected and can be edited here.</p>", true]]]
+  ],
+  faqTitle: "Troubleshooting", faq: [
+    ["Floorp is selected but the webapp list is empty.", "Enable Web Apps in the Floorp Hub and install the site as a webapp in Floorp. Then select Floorp again in the editor. Native and Flatpak Floorp have separate lists."],
+    ["Floorp does not appear in the browser list.", "The native build needs a <code>floorp</code> command in your PATH. The Flatpak needs to be <code>one.ablaze.floorp</code>. Restart Webapp Manager after installing it."],
+    ["External links open in the wrong browser.", "Links handed to the system open in your default browser. Check it, or change it in System Settings → Default Applications." + DEFAULT_BROWSER],
+    ["The taskbar shows the browser icon.", "Use an isolated profile, save the webapp again, then close and reopen its window."],
+    ["Netflix plays sound but the picture is black.", "Edit the webapp and enable the black video fix."]],
+  foot: "Not an official KDE project. MIT License."
+},
+pt: {
+  html: "pt-BR", kicker: "[ SYSTEM.DOC ] // KDE WEBAPP MANAGER", title: "Documentação",
+  lead: "Transforme qualquer site em um app de desktop, com janela, ícone e entrada no menu de aplicativos. Funciona com navegadores baseados em Chromium e com o Floorp, nativo ou Flatpak.",
+  shot: "Janela principal",
+  s: [
+    ["install", "入", "Instalação", "Escolha uma.", [
+      ["Arch Linux (AUR)", AUR],
+      ["AppImage", `<p>Baixe na <a href="${REPO}/releases/latest">última release</a>.</p>${APPIMAGE}`],
+      ["Pelo código-fonte", `<p>Precisa de Python 3 e PyQt6 (<code>python3-pyqt6</code> no Debian, Ubuntu e Fedora).</p>${SOURCE}`, true]]],
+    ["first", "始", "Primeiro webapp", "Chrome, Chromium, Brave, Edge ou Vivaldi.", [
+      ["Passos", list("ol", ["Abra o <b>Webapp Manager</b> pelo menu de aplicativos.", "Clique em <b>Novo webapp</b>.", "Digite o nome e a URL.", "Escolha o navegador. Só os instalados aparecem.", "Escolha um ícone, ou deixe vazio para usar o padrão.", "Clique em <b>Salvar webapp</b>. Ele aparece no seu menu de aplicativos."]), true]]],
+    ["floorp", "浮", "Floorp", "O Floorp é diferente. Ele não tem a flag <code>--app=URL</code>, então o webapp precisa ser instalado dentro do Floorp primeiro. Depois este app cria e gerencia o atalho.", [
+      ["No Floorp", list("ol", ["Abra o <b>Floorp Hub</b> e ative os <b>Web Apps</b>.", "Abra o site que você quer.", "Instale o site como webapp."])],
+      ["No Webapp Manager", list("ol", ["Clique em <b>Novo webapp</b>.", "Em <code>BROWSER</code>, escolha <code>Floorp</code> ou <code>Floorp (Flatpak)</code>.", "Em <code>FLOORP.APP</code>, selecione o webapp. Nome e URL são preenchidos.", "Escolha um ícone e salve."])],
+      ["O que é executado", `${pre("floorp --name floorp-&lt;uuid&gt; --class floorp-&lt;uuid&gt; \\\n  --profile &lt;perfil&gt; --start-ssb {&lt;uuid&gt;}")}<p>A lista é lida de <code>&lt;perfil&gt;/ssb/ssb.json</code>. O Webapp Manager nunca escreve no seu perfil do Floorp. O atalho do Flatpak roda em XWayland para o KWin conseguir diferenciar o webapp do navegador.</p>`, true]],
+      fig("floorp.png", "Um webapp do Floorp no editor") + `<div class="note"><b>NOTA.</b>O Firefox puro não é suportado: ele não tem modo de app.</div>`],
+    ["options", "設", "Opções", "Todos os campos do editor.", [
+      ["Tamanho da janela", "<p>Largura e altura iniciais, gravadas também na regra do KWin.</p>"],
+      ["Ícone", "<p>Um arquivo de imagem (PNG, SVG, JPG, ICO) ou o nome de um ícone do tema. Vazio usa o logo do app.</p>"],
+      ["Perfil isolado", "<p>Ligado: o webapp tem cookies, logins e cache próprios. Desligado: divide o perfil com o navegador, e o ícone na barra pode sair errado. Só em navegadores baseados em Chromium.</p>"],
+      ["Correção de vídeo preto", "<p>Ligue se o Netflix ou outro player com DRM toca o som mas a imagem fica preta. Adiciona <code>--disable-gpu-compositing</code>. Só em navegadores baseados em Chromium.</p>"],
+      ["Caminho do perfil", "<p>Onde o perfil isolado fica guardado. É calculado automaticamente; mude só se precisar.</p>"],
+      ["WM_CLASS", "<p>Identificador da janela. É calculado automaticamente.</p>"]]],
+    ["backup", "移", "Importar e exportar", "Leve seus webapps para outra máquina.", [
+      ["Exportar", "<p><code>Arquivo → Exportar</code> (<code>Ctrl+E</code>). Escolha os webapps e salve um arquivo <code>.json</code>. Os ícones personalizados vão junto.</p>"],
+      ["Importar", "<p><code>Arquivo → Importar</code> (<code>Ctrl+I</code>). Se o nome já existir, você pode renomear, sobrescrever ou pular. Sessões e logins não vão junto.</p><p>Um webapp do Floorp só é importado se o mesmo webapp existir no Floorp daquela máquina; caso contrário, é pulado.</p>"]]],
+    ["how", "構", "Como funciona", "Arquivos simples, nada escondido.", [
+      ["Arquivos", list("ul", ["Atalhos: <code>~/.local/share/applications/*.desktop</code>, marcados com <code>X-KDE-Webapp=true</code>.", "Ícones: <code>~/.local/share/icons/webapp_*</code>.", "Regras de janela: <code>~/.config/kwinrulesrc</code>."])],
+      ["Identificação da janela", "<p>Ao salvar, o app grava uma regra do KWin que liga o app_id ou o WM_CLASS da janela ao atalho. É isso que dá ao webapp um ícone e um grupo próprios na barra de tarefas.</p>"],
+      ["Atalhos que já existem", "<p>Atalhos feitos à mão com <code>--app=</code> (por exemplo no <code>kmenuedit</code>) são detectados e podem ser editados aqui.</p>", true]]]
+  ],
+  faqTitle: "Problemas comuns", faq: [
+    ["Escolhi o Floorp, mas a lista de webapps está vazia.", "Ative os Web Apps no Floorp Hub e instale o site como webapp no Floorp. Depois selecione o Floorp de novo no editor. O Floorp nativo e o Flatpak têm listas separadas."],
+    ["O Floorp não aparece na lista de navegadores.", "A versão nativa precisa de um comando <code>floorp</code> no seu PATH. O Flatpak precisa ser o <code>one.ablaze.floorp</code>. Reinicie o Webapp Manager depois de instalar."],
+    ["Links externos abrem no navegador errado.", "Links entregues ao sistema abrem no seu navegador padrão. Confira qual é, ou troque em Configurações do sistema → Aplicativos padrão." + DEFAULT_BROWSER],
+    ["A barra de tarefas mostra o ícone do navegador.", "Use um perfil isolado, salve o webapp de novo, depois feche e reabra a janela dele."],
+    ["O Netflix toca o som, mas a imagem fica preta.", "Edite o webapp e ative a correção de vídeo preto."]],
+  foot: "Este não é um projeto oficial do KDE. Licença MIT."
+},
+es: {
+  html: "es", kicker: "[ SYSTEM.DOC ] // KDE WEBAPP MANAGER", title: "Documentación",
+  lead: "Convierte cualquier sitio en una app de escritorio, con su propia ventana, icono y entrada en el menú de aplicaciones. Funciona con navegadores basados en Chromium y con Floorp, nativo o Flatpak.",
+  shot: "Ventana principal",
+  s: [
+    ["install", "入", "Instalación", "Elige una.", [
+      ["Arch Linux (AUR)", AUR],
+      ["AppImage", `<p>Descárgala desde la <a href="${REPO}/releases/latest">última versión</a>.</p>${APPIMAGE}`],
+      ["Desde el código fuente", `<p>Necesita Python 3 y PyQt6 (<code>python3-pyqt6</code> en Debian, Ubuntu y Fedora).</p>${SOURCE}`, true]]],
+    ["first", "始", "Primera webapp", "Chrome, Chromium, Brave, Edge o Vivaldi.", [
+      ["Pasos", list("ol", ["Abre <b>Webapp Manager</b> desde el menú de aplicaciones.", "Haz clic en <b>Nueva webapp</b>.", "Escribe el nombre y la URL.", "Elige el navegador. Solo aparecen los instalados.", "Elige un icono, o déjalo vacío para usar el predeterminado.", "Haz clic en <b>Guardar webapp</b>. Aparece en tu menú de aplicaciones."]), true]]],
+    ["floorp", "浮", "Floorp", "Floorp es diferente. No tiene la opción <code>--app=URL</code>, así que la webapp debe instalarse primero dentro de Floorp. Después esta app crea y gestiona el lanzador.", [
+      ["En Floorp", list("ol", ["Abre <b>Floorp Hub</b> y activa las <b>Web Apps</b>.", "Abre el sitio que quieras.", "Instálalo como webapp."])],
+      ["En Webapp Manager", list("ol", ["Haz clic en <b>Nueva webapp</b>.", "En <code>BROWSER</code>, elige <code>Floorp</code> o <code>Floorp (Flatpak)</code>.", "En <code>FLOORP.APP</code>, selecciona la webapp. El nombre y la URL se rellenan solos.", "Elige un icono y guarda."])],
+      ["Qué se ejecuta", `${pre("floorp --name floorp-&lt;uuid&gt; --class floorp-&lt;uuid&gt; \\\n  --profile &lt;perfil&gt; --start-ssb {&lt;uuid&gt;}")}<p>La lista se lee de <code>&lt;perfil&gt;/ssb/ssb.json</code>. Webapp Manager nunca escribe en tu perfil de Floorp. El lanzador del Flatpak usa XWayland para que KWin pueda distinguir la webapp del navegador.</p>`, true]],
+      fig("floorp.png", "Una webapp de Floorp en el editor") + `<div class="note"><b>NOTA.</b>Firefox a secas no es compatible: no tiene modo de app.</div>`],
+    ["options", "設", "Opciones", "Todos los campos del editor.", [
+      ["Tamaño de la ventana", "<p>Ancho y alto iniciales, que también se escriben en la regla de KWin.</p>"],
+      ["Icono", "<p>Un archivo de imagen (PNG, SVG, JPG, ICO) o el nombre de un icono del tema. Vacío usa el logo de la app.</p>"],
+      ["Perfil aislado", "<p>Activado: la webapp tiene sus propias cookies, sesiones y caché. Desactivado: comparte el perfil del navegador y el icono en la barra puede salir mal. Solo en navegadores basados en Chromium.</p>"],
+      ["Arreglo de vídeo en negro", "<p>Actívalo si Netflix u otro reproductor con DRM tiene sonido pero la imagen está en negro. Añade <code>--disable-gpu-compositing</code>. Solo en navegadores basados en Chromium.</p>"],
+      ["Ruta del perfil", "<p>Dónde se guarda el perfil aislado. Se calcula automáticamente; cámbiala solo si lo necesitas.</p>"],
+      ["WM_CLASS", "<p>Identificador de la ventana. Se calcula automáticamente.</p>"]]],
+    ["backup", "移", "Importar y exportar", "Lleva tus webapps a otro equipo.", [
+      ["Exportar", "<p><code>Archivo → Exportar</code> (<code>Ctrl+E</code>). Elige las webapps y guarda un archivo <code>.json</code>. Los iconos personalizados van incluidos.</p>"],
+      ["Importar", "<p><code>Archivo → Importar</code> (<code>Ctrl+I</code>). Si el nombre ya existe, puedes renombrar, sobrescribir u omitir. Las sesiones no van incluidas.</p><p>Una webapp de Floorp solo se importa si esa misma webapp existe en Floorp en ese equipo; si no, se omite.</p>"]]],
+    ["how", "構", "Cómo funciona", "Archivos simples, nada oculto.", [
+      ["Archivos", list("ul", ["Lanzadores: <code>~/.local/share/applications/*.desktop</code>, marcados con <code>X-KDE-Webapp=true</code>.", "Iconos: <code>~/.local/share/icons/webapp_*</code>.", "Reglas de ventana: <code>~/.config/kwinrulesrc</code>."])],
+      ["Identificación de la ventana", "<p>Al guardar, la app escribe una regla de KWin que vincula el app_id o el WM_CLASS de la ventana con el lanzador. Eso le da a la webapp su propio icono y su propio grupo en la barra de tareas.</p>"],
+      ["Accesos que ya existen", "<p>Los lanzadores hechos a mano con <code>--app=</code> (por ejemplo en <code>kmenuedit</code>) se detectan y se pueden editar aquí.</p>", true]]]
+  ],
+  faqTitle: "Problemas comunes", faq: [
+    ["Elegí Floorp, pero la lista de webapps está vacía.", "Activa las Web Apps en Floorp Hub e instala el sitio como webapp en Floorp. Después vuelve a seleccionar Floorp en el editor. Floorp nativo y Flatpak tienen listas separadas."],
+    ["Floorp no aparece en la lista de navegadores.", "La versión nativa necesita un comando <code>floorp</code> en tu PATH. El Flatpak tiene que ser <code>one.ablaze.floorp</code>. Reinicia Webapp Manager después de instalarlo."],
+    ["Los enlaces externos se abren en el navegador equivocado.", "Los enlaces entregados al sistema se abren en tu navegador predeterminado. Compruébalo, o cámbialo en Preferencias del sistema → Aplicaciones predeterminadas." + DEFAULT_BROWSER],
+    ["La barra de tareas muestra el icono del navegador.", "Usa un perfil aislado, guarda la webapp otra vez, y luego cierra y vuelve a abrir su ventana."],
+    ["Netflix tiene sonido, pero la imagen está en negro.", "Edita la webapp y activa el arreglo de vídeo en negro."]],
+  foot: "No es un proyecto oficial de KDE. Licencia MIT."
+}
+};
+
+function render(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.html;
+  document.title = `KDE Webapp Manager. ${t.title}`;
+  const nav = t.s.map(s => [s[0], s[2]]).concat([["help", t.faqTitle]]);
+  document.getElementById("nav").innerHTML = nav
+    .map(([id, name], i) => `<a href="#${id}"><i>0${i + 1}</i>${name}</a>`).join("");
+  const head = (kanji, name) =>
+    `<div class="head"><span class="hanko" lang="ja" aria-hidden="true">${kanji}</span><h2>${name}<span class="dot">.</span></h2></div>`;
+  document.getElementById("content").innerHTML =
+    `<span class="tag">${t.kicker}</span>
+     <h1>${t.title}<span class="dot">.</span></h1>
+     <p class="lead">${t.lead}</p>
+     ${fig("screenshot.png", t.shot)}` +
+    t.s.map(([id, kanji, name, intro, cards, extra], i) =>
+      `<section id="${id}">${head(kanji, name)}<p class="intro">${intro}</p>
+       <div class="grid">${cards.map((c, j) => card(c[0], `0${i + 1}.${j + 1}`, c[1], c[2])).join("")}</div>${extra || ""}</section>`
+    ).join("") +
+    `<section id="help">${head("助", t.faqTitle)}
+     ${t.faq.map(([q, a]) => `<details><summary>${q}</summary><div>${a}</div></details>`).join("")}</section>
+     <footer><span>${t.foot}</span><a href="${REPO}">GitHub</a></footer>`;
+  document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === lang));
+}
+
+function initialLang() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  let saved = null;
+  try { saved = localStorage.getItem("docs-lang"); } catch {}
+  const browser = (navigator.language || "en").slice(0, 2);
+  return [asked, saved, browser].find(l => l && Object.hasOwn(T, l)) || "en";
+}
+
+document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
+  const lang = b.dataset.set;
+  try { localStorage.setItem("docs-lang", lang); } catch {}
+  const url = new URL(location.href);
+  url.searchParams.set("lang", lang);
+  history.replaceState(null, "", url);
+  render(lang);
+}));
+
+render(initialLang());
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

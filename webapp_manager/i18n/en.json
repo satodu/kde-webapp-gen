@@ -81,6 +81,8 @@
   "editor.video_fix": "Fix black video screen (Netflix and other DRM players)",
   "editor.video_fix_tooltip": "Adds --disable-gpu-compositing to the browser command.",
   "editor.video_fix_help": "Turn this on if a streaming app like Netflix plays audio but shows a black screen. It turns off GPU compositing, which some graphics drivers (notably NVIDIA on Wayland) get wrong with protected video. The player is fixed; decoding stays on the GPU. Leave it off for other sites.",
+  "editor.floorp_help": "Lists the webapps installed in Floorp. To add one, open the site in Floorp and install it as a webapp.",
+  "editor.floorp_empty": "No webapps found in this Floorp. Enable Web Apps in the Floorp Hub, install the site as a webapp in Floorp, then select Floorp here again.",
   "editor.auto": "Calculated automatically",
   "editor.auto_class": "Calculated automatically (Wayland App ID / WM_CLASS)",
   "editor.test": "TEST RUN.",
