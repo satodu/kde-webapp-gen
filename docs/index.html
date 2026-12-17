@@ -115,6 +115,17 @@ summary::after { content: "+"; font: 400 20px var(--mono); color: var(--primary-
 details[open] summary::after { content: "−"; }
 details > div { padding: 0 0 22px; color: var(--muted); }
 details pre { margin-top: 12px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px;
+  border: 1px solid var(--hairline-strong); border-radius: 4px;
+  color: var(--text); font-weight: 500; text-decoration: none;
+  transition: border-color 120ms var(--ease), transform 120ms var(--ease);
+}
+.btn:hover { border-color: var(--text); transform: translateY(-2px); }
+.btn.primary { background: var(--primary); border-color: var(--primary); }
+.support { margin-top: 88px; background: var(--surface1); border: 1px solid var(--hairline); border-radius: 4px; padding: 40px 28px; }
+.support p { max-width: 62ch; color: var(--muted); margin-top: 14px; }
 footer { margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 12px var(--mono); letter-spacing: .1em; color: var(--muted); }
 
 @media (max-width: 1024px) {
@@ -169,6 +180,11 @@ const APPIMAGE = pre("chmod +x kde-webapp-manager-*-x86_64.AppImage\n./kde-webap
 const SOURCE = pre(`git clone ${REPO}.git\ncd kde-webapp-gen\n./install.sh`);
 const DEFAULT_BROWSER = pre("xdg-settings get default-web-browser\nxdg-settings set default-web-browser &lt;browser&gt;.desktop");
 
+const cta = (t, issues) => `<div class="cta">
+  <a class="btn primary" href="${REPO}">★ ${t.star}</a>
+  <a class="btn" href="${REPO}">${t.view}</a>${issues ? `
+  <a class="btn" href="${REPO}/issues">${t.issue}</a>` : ""}</div>`;
+
 const T = {
 en: {
   html: "en", kicker: "[ SYSTEM.DOC ] // KDE WEBAPP MANAGER", title: "Documentation",
@@ -207,6 +223,7 @@ en: {
     ["External links open in the wrong browser.", "Links handed to the system open in your default browser. Check it, or change it in System Settings → Default Applications." + DEFAULT_BROWSER],
     ["The taskbar shows the browser icon.", "Use an isolated profile, save the webapp again, then close and reopen its window."],
     ["Netflix plays sound but the picture is black.", "Edit the webapp and enable the black video fix."]],
+  star: "Give it a star", view: "View on GitHub", issue: "Report an issue", supportTitle: "Did it help", supportText: "Webapp Manager is free and open source. A star on GitHub helps other people find it. Found a bug or want a browser supported? Open an issue.",
   foot: "Not an official KDE project. MIT License."
 },
 pt: {
@@ -246,6 +263,7 @@ pt: {
     ["Links externos abrem no navegador errado.", "Links entregues ao sistema abrem no seu navegador padrão. Confira qual é, ou troque em Configurações do sistema → Aplicativos padrão." + DEFAULT_BROWSER],
     ["A barra de tarefas mostra o ícone do navegador.", "Use um perfil isolado, salve o webapp de novo, depois feche e reabra a janela dele."],
     ["O Netflix toca o som, mas a imagem fica preta.", "Edite o webapp e ative a correção de vídeo preto."]],
+  star: "Dê uma estrela", view: "Veja no GitHub", issue: "Reporte um problema", supportTitle: "Ajudou", supportText: "O Webapp Manager é gratuito e de código aberto. Uma estrela no GitHub ajuda outras pessoas a encontrar o projeto. Achou um bug ou quer suporte a outro navegador? Abra uma issue.",
   foot: "Este não é um projeto oficial do KDE. Licença MIT."
 },
 es: {
@@ -285,6 +303,7 @@ es: {
     ["Los enlaces externos se abren en el navegador equivocado.", "Los enlaces entregados al sistema se abren en tu navegador predeterminado. Compruébalo, o cámbialo en Preferencias del sistema → Aplicaciones predeterminadas." + DEFAULT_BROWSER],
     ["La barra de tareas muestra el icono del navegador.", "Usa un perfil aislado, guarda la webapp otra vez, y luego cierra y vuelve a abrir su ventana."],
     ["Netflix tiene sonido, pero la imagen está en negro.", "Edita la webapp y activa el arreglo de vídeo en negro."]],
+  star: "Dale una estrella", view: "Ver en GitHub", issue: "Reporta un problema", supportTitle: "Te sirvió", supportText: "Webapp Manager es gratuito y de código abierto. Una estrella en GitHub ayuda a que otras personas lo encuentren. ¿Encontraste un error o quieres soporte para otro navegador? Abre una issue.",
   foot: "No es un proyecto oficial de KDE. Licencia MIT."
 }
 };
@@ -302,6 +321,7 @@ function render(lang) {
     `<span class="tag">${t.kicker}</span>
      <h1>${t.title}<span class="dot">.</span></h1>
      <p class="lead">${t.lead}</p>
+     ${cta(t, false)}
      ${fig("screenshot.png", t.shot)}` +
     t.s.map(([id, kanji, name, intro, cards, extra], i) =>
       `<section id="${id}">${head(kanji, name)}<p class="intro">${intro}</p>
@@ -309,6 +329,7 @@ function render(lang) {
     ).join("") +
     `<section id="help">${head("助", t.faqTitle)}
      ${t.faq.map(([q, a]) => `<details><summary>${q}</summary><div>${a}</div></details>`).join("")}</section>
+     <div class="support"><h2>${t.supportTitle}<span class="dot">?</span></h2><p>${t.supportText}</p>${cta(t, true)}</div>
      <footer><span>${t.foot}</span><a href="${REPO}">GitHub</a></footer>`;
   document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === lang));
 }

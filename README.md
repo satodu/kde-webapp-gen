@@ -12,6 +12,12 @@ A native, high-fidelity **Qt6 (PyQt6)** utility designed for the **KDE Plasma** 
 It features isolated browser profiles, custom window dimensions, rounded custom icons, and automatic Wayland/X11 window task grouping via KWin.
 
 
+## Documentation
+
+**[satodu.github.io/kde-webapp-gen](https://satodu.github.io/kde-webapp-gen)**: installation, usage, Floorp webapps and troubleshooting, in [English](https://satodu.github.io/kde-webapp-gen/?lang=en), [Português](https://satodu.github.io/kde-webapp-gen/?lang=pt) and [Español](https://satodu.github.io/kde-webapp-gen/?lang=es).
+
+If this project is useful to you, consider [giving it a star on GitHub](https://github.com/satodu/kde-webapp-gen).
+
 ![KDE Webapp Manager Screenshot](images/screenshot.png)
 
 ### Demonstration
