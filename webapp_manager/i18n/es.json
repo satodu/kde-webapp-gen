@@ -81,6 +81,8 @@
   "editor.video_fix": "Corregir pantalla negra en video (Netflix y otros reproductores con DRM)",
   "editor.video_fix_tooltip": "Agrega --disable-gpu-compositing al comando del navegador.",
   "editor.video_fix_help": "Actívala si una app de streaming como Netflix reproduce el audio pero muestra pantalla negra. Desactiva la composición por GPU, que algunos controladores gráficos (sobre todo NVIDIA en Wayland) manejan mal con video protegido. Corrige el reproductor y mantiene la decodificación en la GPU. Déjala apagada en otros sitios.",
+  "editor.floorp_help": "Lista las webapps instaladas en Floorp. Para añadir otra, abre el sitio en Floorp e instálalo como webapp.",
+  "editor.floorp_empty": "No se encontraron webapps en este Floorp. Activa las Web Apps en Floorp Hub, instala el sitio como webapp en Floorp y vuelve a seleccionar Floorp aquí.",
   "editor.auto": "Calculado automáticamente",
   "editor.auto_class": "Calculado automáticamente (Wayland App ID / WM_CLASS)",
   "editor.test": "PROBAR EJECUCIÓN.",

@@ -5,6 +5,7 @@ import base64
 import binascii
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
+from webapp_manager import floorp
 from webapp_manager.constants import ICONS_DIR
 from webapp_manager.desktop_manager import DesktopManager
 from webapp_manager.i18n import tr
@@ -47,7 +48,7 @@ def _icon_to_dict(icon: str) -> Dict[str, str]:
 
 
 def webapp_to_dict(webapp: Webapp) -> Dict[str, Any]:
-    return {
+    data = {
         "name": webapp.name,
         "url": webapp.url,
         "browser": webapp.browser,
@@ -58,6 +59,9 @@ def webapp_to_dict(webapp: Webapp) -> Dict[str, Any]:
         "wm_class": webapp.wm_class,
         "icon": _icon_to_dict(webapp.icon),
     }
+    if webapp.ssb_id:
+        data["ssb_id"] = webapp.ssb_id
+    return data
 
 
 def build_export(webapps: List[Webapp]) -> Dict[str, Any]:
@@ -137,6 +141,10 @@ def webapp_from_dict(data: Any, index: int = 0) -> ImportedWebapp:
     if not isinstance(video_fix, bool):
         video_fix = False
 
+    ssb_id = data.get("ssb_id", "")
+    if not isinstance(ssb_id, str) or not floorp.is_valid_id(ssb_id):
+        ssb_id = ""
+
     icon_name, icon_ext, icon_data = _parse_icon(data.get("icon"), index)
 
     webapp = Webapp(
@@ -149,6 +157,7 @@ def webapp_from_dict(data: Any, index: int = 0) -> ImportedWebapp:
         icon=icon_name,
         isolated_profile=isolated,
         video_fix=video_fix,
+        ssb_id=ssb_id,
     )
     return ImportedWebapp(webapp, icon_ext, icon_data)
 
@@ -223,6 +232,14 @@ def resolve_for_install(
             user_data_dir = conflict.user_data_dir
             filepath = conflict.filepath
 
+    ssb_id = ""
+    if floorp.is_floorp(browser):
+        # The profile is machine specific, and the webapp must already be installed in this Floorp.
+        ssb = next((s for s in floorp.list_ssbs(browser) if s.id == src.ssb_id), None)
+        if not ssb:
+            return None
+        ssb_id, user_data_dir = ssb.id, ssb.profile
+
     webapp = Webapp(
         name=name,
         url=src.url,
@@ -235,6 +252,7 @@ def resolve_for_install(
         filepath=filepath,
         isolated_profile=src.isolated_profile,
         video_fix=src.video_fix,
+        ssb_id=ssb_id,
     )
     if not filepath:
         webapp.filepath = DesktopManager.choose_new_filepath(webapp)

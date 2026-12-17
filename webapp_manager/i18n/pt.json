@@ -81,6 +81,8 @@
   "editor.video_fix": "Corrigir tela preta no vídeo (Netflix e outros players com DRM)",
   "editor.video_fix_tooltip": "Adiciona --disable-gpu-compositing ao comando do navegador.",
   "editor.video_fix_help": "Ative se um app de streaming como o Netflix toca o áudio, mas mostra tela preta. A opção desliga a composição por GPU, que alguns drivers gráficos (principalmente NVIDIA no Wayland) tratam errado em vídeo protegido. Isso corrige o player e mantém a decodificação na GPU. Deixe desligada em outros sites.",
+  "editor.floorp_help": "Lista os webapps instalados no Floorp. Para adicionar outro, abra o site no Floorp e instale como webapp.",
+  "editor.floorp_empty": "Nenhum webapp encontrado neste Floorp. Ative os Web Apps no Floorp Hub, instale o site como webapp no Floorp e selecione o Floorp aqui de novo.",
   "editor.auto": "Calculado automaticamente",
   "editor.auto_class": "Calculado automaticamente (Wayland App ID / WM_CLASS)",
   "editor.test": "TESTAR EXECUÇÃO.",

@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QGraphicsOpacityEffect
 )
 from PyQt6.QtGui import QIcon, QPixmap
+from webapp_manager import floorp
 from webapp_manager.i18n import tr
 from webapp_manager.constants import ICONS_DIR, DEFAULT_USER_DATA_BASE, NO_ICON
 from webapp_manager.utils import get_icon_pixmap, get_rounded_pixmap, migrate_profile_if_needed
@@ -157,6 +158,16 @@ class EditorPanel(QWidget):
         self.combo_browser.currentIndexChanged.connect(self.on_browser_changed)
         form1.addRow(create_field_label("BROWSER:"), self.combo_browser)
         
+        self.form1 = form1
+        self.combo_ssb = QComboBox()
+        self.combo_ssb.currentIndexChanged.connect(self.on_ssb_changed)
+        form1.addRow(create_field_label("FLOORP.APP:"), self.combo_ssb)
+
+        self.lbl_floorp_help = QLabel()
+        self.lbl_floorp_help.setWordWrap(True)
+        self.lbl_floorp_help.setStyleSheet("color: #8A8A8A; font-size: 11px;")
+        form1.addRow("", self.lbl_floorp_help)
+
         card1_layout.addLayout(form1)
         layout.addWidget(card1)
         
@@ -265,6 +276,7 @@ class EditorPanel(QWidget):
         form3.addRow(create_field_label("WM_CLASS:"), self.input_class)
         
         card3_layout.addLayout(form3)
+        self.card_isolation = card3
         layout.addWidget(card3)
         
         # --- BENTO CARD 4: COMANDO GERADO / EXECUÇÃO ---
@@ -329,6 +341,59 @@ class EditorPanel(QWidget):
         
         self.new_webapp()
 
+    def is_floorp_selected(self) -> bool:
+        return floorp.is_floorp(self.combo_browser.currentData() or "")
+
+    def selected_ssb_id(self) -> str:
+        ssb = self.combo_ssb.currentData()
+        return ssb.id if ssb and self.is_floorp_selected() else ""
+
+    def refresh_floorp_fields(self, webapp: Optional[Webapp] = None) -> None:
+        """Shows the fields that apply to the selected browser and lists Floorp's webapps."""
+        is_floorp = self.is_floorp_selected()
+        self.form1.setRowVisible(self.combo_ssb, is_floorp)
+        self.form1.setRowVisible(self.lbl_floorp_help, is_floorp)
+        self.card_isolation.setVisible(not is_floorp)
+        self.input_url.setReadOnly(is_floorp)
+
+        self.combo_ssb.blockSignals(True)
+        self.combo_ssb.clear()
+        ssbs = floorp.list_ssbs(self.combo_browser.currentData()) if is_floorp else []
+        if webapp and webapp.ssb_id and is_floorp:
+            index = next((i for i, s in enumerate(ssbs)
+                          if (s.id, s.profile) == (webapp.ssb_id, webapp.user_data_dir)), -1)
+            if index < 0:
+                # Uninstalled in Floorp since it was saved: keep it, so opening it changes nothing.
+                ssbs.insert(0, floorp.FloorpSsb(webapp.ssb_id, webapp.name, webapp.url, webapp.user_data_dir))
+                index = 0
+        else:
+            index = 0 if ssbs else -1
+        for ssb in ssbs:
+            self.combo_ssb.addItem(f"{ssb.name} ({os.path.basename(ssb.profile)})", ssb)
+        self.combo_ssb.setCurrentIndex(index)
+        self.combo_ssb.blockSignals(False)
+
+        if is_floorp:
+            self.lbl_floorp_help.setText(tr("editor.floorp_help" if ssbs else "editor.floorp_empty"))
+            if not webapp:
+                self.apply_selected_ssb()
+
+    def apply_selected_ssb(self) -> None:
+        ssb = self.combo_ssb.currentData()
+        for field, value in ((self.input_url, ssb.url if ssb else ""),
+                             (self.input_userdata, ssb.profile if ssb else "")):
+            field.blockSignals(True)
+            field.setText(value)
+            field.blockSignals(False)
+        if ssb and not self.input_name.text().strip():
+            self.input_name.blockSignals(True)
+            self.input_name.setText(ssb.name)
+            self.input_name.blockSignals(False)
+
+    def on_ssb_changed(self) -> None:
+        self.apply_selected_ssb()
+        self.update_command_preview()
+
     def on_isolated_toggled(self, checked: bool) -> None:
         self.input_userdata.setEnabled(checked)
         self.lbl_shared_warning.setVisible(not checked)
@@ -386,6 +451,7 @@ class EditorPanel(QWidget):
         self.input_userdata.blockSignals(False)
         self.input_class.blockSignals(False)
         
+        self.refresh_floorp_fields(webapp)
         self.update_icon_preview(webapp.icon)
         self.update_command_preview()
         
@@ -439,6 +505,7 @@ class EditorPanel(QWidget):
         self.input_userdata.blockSignals(False)
         self.input_class.blockSignals(False)
         
+        self.refresh_floorp_fields()
         self.update_icon_preview("")
         self.update_command_preview()
         
@@ -450,7 +517,7 @@ class EditorPanel(QWidget):
         name = self.input_name.text()
         slug = re.sub(r'[^a-zA-Z0-9]', '_', name.lower())
         
-        if not self.is_modifying_userdata:
+        if not self.is_modifying_userdata and not self.is_floorp_selected():
             self.input_userdata.blockSignals(True)
             if slug:
                 browser_cmd = self.combo_browser.currentData() or ""
@@ -477,9 +544,14 @@ class EditorPanel(QWidget):
         if self.current_webapp and not self.combo_browser.signalsBlocked():
             # The pinned profile belongs to the previous browser.
             self.current_webapp.profile_directory = ""
+        was_floorp = self.input_url.isReadOnly()
+        if was_floorp and not self.is_floorp_selected():
+            # The path in the field is a Floorp profile, not a Chromium user data dir.
+            self.is_modifying_userdata = False
+        self.refresh_floorp_fields()
         slug = re.sub(r'[^a-zA-Z0-9]', '_', self.input_name.text().lower())
         
-        if not self.is_modifying_userdata:
+        if not self.is_modifying_userdata and not self.is_floorp_selected():
             self.input_userdata.blockSignals(True)
             if slug:
                 if "flatpak run" in browser_cmd:
@@ -555,8 +627,11 @@ class EditorPanel(QWidget):
             wm_class=wm_class,
             isolated_profile=isolated,
             profile_directory=self.get_profile_directory(),
-            video_fix=self.chk_video_fix.isChecked()
+            video_fix=self.chk_video_fix.isChecked(),
+            ssb_id=self.selected_ssb_id()
         )
+        if temp_app.is_floorp and not temp_app.ssb_id:
+            return ""
         return temp_app.exec_line
 
     def update_command_preview(self) -> None:
@@ -580,6 +655,7 @@ class EditorPanel(QWidget):
         self.current_webapp.icon = self.input_icon.text().strip() or NO_ICON
         self.current_webapp.isolated_profile = self.chk_isolated.isChecked()
         self.current_webapp.video_fix = self.chk_video_fix.isChecked()
+        self.current_webapp.ssb_id = self.selected_ssb_id()
         
         self.webapp_changed.emit(self.current_webapp)
         self.btn_discard.setEnabled(self.current_webapp.is_dirty)
@@ -607,6 +683,9 @@ class EditorPanel(QWidget):
         if not url or url == "https://...":
             QMessageBox.warning(self, tr("common.warning"), tr("editor.invalid_url"))
             return
+        if self.is_floorp_selected() and not self.selected_ssb_id():
+            QMessageBox.warning(self, tr("common.warning"), tr("editor.floorp_empty"))
+            return
             
         if isolated:
             migrate_profile_if_needed(user_data)
@@ -621,7 +700,8 @@ class EditorPanel(QWidget):
             wm_class=wm_class,
             isolated_profile=isolated,
             profile_directory=self.get_profile_directory(),
-            video_fix=self.chk_video_fix.isChecked()
+            video_fix=self.chk_video_fix.isChecked(),
+            ssb_id=self.selected_ssb_id()
         )
         
         try:
@@ -635,6 +715,9 @@ class EditorPanel(QWidget):
         url = self.input_url.text().strip()
         browser_cmd = self.combo_browser.currentData()
         
+        if self.is_floorp_selected() and not self.selected_ssb_id():
+            QMessageBox.warning(self, tr("common.warning"), tr("editor.floorp_empty"))
+            return
         if not name:
             QMessageBox.warning(self, tr("common.warning"), tr("editor.missing_name"))
             self.input_name.setFocus()
@@ -685,7 +768,8 @@ class EditorPanel(QWidget):
                 icon=final_icon_value,
                 filepath=self.current_filepath or "",
                 isolated_profile=isolated,
-                video_fix=self.chk_video_fix.isChecked()
+                video_fix=self.chk_video_fix.isChecked(),
+                ssb_id=self.selected_ssb_id()
             )
         else:
             self.current_webapp.name = name
@@ -697,6 +781,7 @@ class EditorPanel(QWidget):
             self.current_webapp.wm_class = wm_class
             self.current_webapp.isolated_profile = isolated
             self.current_webapp.video_fix = self.chk_video_fix.isChecked()
+            self.current_webapp.ssb_id = self.selected_ssb_id()
             
         if not self.current_filepath:
             self.current_webapp.filepath = DesktopManager.choose_new_filepath(self.current_webapp)

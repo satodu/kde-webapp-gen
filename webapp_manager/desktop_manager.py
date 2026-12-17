@@ -84,6 +84,8 @@ class DesktopManager:
             'X-KDE-Webapp-Profile': webapp.profile_directory,
             'X-KDE-Webapp-VideoFix': 'true' if webapp.video_fix else 'false'
         }
+        if webapp.ssb_id:
+            config['Desktop Entry']['X-KDE-Webapp-SsbId'] = webapp.ssb_id
         
         with open(webapp.filepath, 'w') as f:
             config.write(f, space_around_delimiters=False)
@@ -111,6 +113,7 @@ class DesktopManager:
                 if 'Desktop Entry' in parser:
                     entry = parser['Desktop Entry']
                     is_webapp = False
+                    ssb_id = entry.get('X-KDE-Webapp-SsbId', '')
                     
                     if entry.get('X-KDE-Webapp') == 'true':
                         is_webapp = True
@@ -202,7 +205,8 @@ class DesktopManager:
                             filepath=filepath,
                             isolated_profile=isolated_profile,
                             profile_directory=profile_directory,
-                            video_fix=video_fix
+                            video_fix=video_fix,
+                            ssb_id=ssb_id
                         )
                         app._saved_memento = app.create_memento()
                         webapps.append(app)
